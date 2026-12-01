@@ -3,8 +3,8 @@ message: "If you use this software, please cite it as below."
 authors:
   - family-names: "Genesis410"
 title: "LSH-Agent-Memory: High-Throughput Episodic Memory for Local CPU LLMs via Data-Dependent Hashing"
-version: 0.1.0
-date-released: 2026-11-02
+version: 0.1.1
+date-released: 2026-12-01
 url: "https://github.com/Genesis410/lsh-agent-memory"
 license: "Apache-2.0"
 keywords:

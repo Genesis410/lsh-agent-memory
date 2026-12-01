@@ -45,8 +45,10 @@ def main():
 
     print(f"\nQuery: '{query}'")
     print("--- LangChain Similarity Search Results ---")
-    for r in results:
-        print(f"- [Score: {r['score']:.4f}] {r['text']}")
+    for doc in results:
+        print(f"- [Score: {doc.metadata['score']:.4f}] {doc.page_content}")
+
+    core_index.close()
 
 if __name__ == "__main__":
     main()

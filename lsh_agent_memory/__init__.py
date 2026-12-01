@@ -12,7 +12,7 @@ from lsh_agent_memory.core.store import MemmapStore
 from lsh_agent_memory.core.scorer import EpisodicScorer
 from lsh_agent_memory.core.index import LSHMemoryIndex
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "fit_itq",

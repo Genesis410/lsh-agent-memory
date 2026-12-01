@@ -1,5 +1,6 @@
 # LSH-Agent-Memory
 
+[![CI](https://github.com/Genesis410/lsh-agent-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/Genesis410/lsh-agent-memory/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/lsh-agent-memory.svg)](https://pypi.org/project/lsh-agent-memory/)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue.svg)](https://www.python.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -227,34 +228,29 @@ pip install -e ".[all]"
 import numpy as np
 from lsh_agent_memory import LSHMemoryIndex, TurnIndexClock
 
-# 1. Initialize episodic index
 clock = TurnIndexClock(start_turn=0.0)
-index = LSHMemoryIndex(
+with LSHMemoryIndex(
     dim=384,
     bits=128,
     store_dir="./agent_memory_store",
     alpha=0.8,       # 80% semantic, 20% recency decay
     half_life=200.0, # Recency half-life in turns
     clock=clock,
-)
+) as index:
+    # Add memories (L2-normalized and stored as Float16 on disk by default)
+    sample_vectors = np.random.randn(100, 384).astype(np.float32)
+    texts = [f"User interaction at turn {i}" for i in range(100)]
+    index.add(sample_vectors, texts=texts)
 
-# 2. Add memories with text and timestamps
-sample_vectors = np.random.randn(100, 384).astype(np.float32)
-sample_vectors /= np.linalg.norm(sample_vectors, axis=1, keepdims=True)
-texts = [f"User interaction at turn {i}" for i in range(100)]
+    # Fit data-dependent ITQ projection on sample
+    index.fit(sample_vectors[:50])
 
-index.add(sample_vectors, texts=texts)
+    # Advance time and query
+    clock.step(10.0)
+    results = index.query(sample_vectors[0], k=5)
 
-# 3. Fit data-dependent ITQ projection on sample
-index.fit(sample_vectors[:50])
-
-# 4. Advance time and query
-clock.step(10.0)
-query_vec = sample_vectors[0]
-results = index.query(query_vec, k=5)
-
-for res in results:
-    print(f"Rank [Score: {res['score']:.4f}] Turn {res['timestamp']}: {res['text']}")
+    for res in results:
+        print(f"Rank [Score: {res['score']:.4f}] Turn {res['timestamp']}: {res['text']}")
 ```
 
 ---
@@ -264,17 +260,17 @@ for res in results:
 ### 1. LangChain VectorStore Adapter
 
 ```python
-from lsh_agent_memory import LSHMemoryIndex
 from lsh_agent_memory.adapters import LSHVectorStore
 
-# Wrap core index with LangChain compatibility
+# Subclasses langchain_core.vectorstores.VectorStore when langchain-core is installed
 vectorstore = LSHVectorStore(
     index=core_index,
-    embedding_fn=your_embedding_model.encode,
+    embedding_fn=your_embedding_model.encode, # or a LangChain Embeddings instance
 )
 
-# Use inside any LangChain RetrievalQA or Agent
+# Returns LangChain Document objects with index, score, and timestamp metadata
 docs = vectorstore.similarity_search("User preferences for breakfast", k=3)
+retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 ```
 
 ### 2. Llama.cpp / Local LLM Context Injector
@@ -287,11 +283,12 @@ injector = LlamaCppMemoryInjector(
     max_context_tokens=512, # Budget constraint
 )
 
-# Automatically formats episodic context into the prompt
+# Automatically formats episodic context into the prompt (configurable English defaults)
 prompt = injector.format_prompt(
-    user_message="Tolong beri saran menu sarapan!",
+    user_message="Please suggest a breakfast menu!",
     query_vec=query_embedding,
     k=4,
+    pool_n=500,
 )
 ```
 
@@ -300,16 +297,16 @@ prompt = injector.format_prompt(
 ## Running Examples & Self-Checks
 
 ```bash
-# 1. Run unit checks
+# 1. Run full test suite
+pytest -v
+
+# 2. Run standalone core unit checks
 python tests/test_core.py
 
-# 2. Run quickstart example
+# 3. Run examples
 python examples/01_quickstart.py
-
-# 3. Run prompt injection demo
+python examples/02_langchain_agent.py
 python examples/03_llamacpp_injector.py
-
-# 4. Run 5-second CPU performance benchmark
 python examples/04_benchmark_demo.py
 ```
 

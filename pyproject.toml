@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lsh-agent-memory"
-version = "0.1.0"
+version = "0.1.1"
 description = "High-throughput episodic memory for local CPU LLMs via data-dependent LSH (ITQ) and POPCNT scan"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -50,6 +50,10 @@ llama-cpp = [
 ]
 dev = [
     "pytest>=7.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.8.0",
+    "build>=1.0.0",
+    "twine>=5.0.0",
 ]
 all = [
     "langchain-core>=0.1.0",
@@ -60,8 +64,33 @@ all = [
 [project.urls]
 Homepage = "https://github.com/Genesis410/lsh-agent-memory"
 Repository = "https://github.com/Genesis410/lsh-agent-memory"
+Issues = "https://github.com/Genesis410/lsh-agent-memory/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["lsh_agent_memory*"]
 exclude = ["benchmarks*", "build_native*", "data*", "docs*", "scripts*", "tests*"]
+
+[tool.setuptools.package-data]
+lsh_agent_memory = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+exclude = ["^lsh_agent_memory/data/"]
+
+[[tool.mypy.overrides]]
+module = ["langchain_core.*"]
+ignore_missing_imports = true

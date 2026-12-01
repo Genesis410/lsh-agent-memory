@@ -1,6 +1,6 @@
 """Scorer combining semantic cosine similarity with exponential recency decay."""
 
-from typing import Optional
+from typing import Optional, cast
 import numpy as np
 from lsh_agent_memory.core.clock import Clock, TurnIndexClock
 
@@ -53,7 +53,7 @@ class EpisodicScorer:
         cos_sim = candidate_vecs @ q_vec
 
         if self.alpha >= 1.0:
-            return cos_sim.astype(np.float32)
+            return cast(np.ndarray, cos_sim.astype(np.float32))
 
         # Recency decay
         now = self.clock.now()
@@ -63,4 +63,4 @@ class EpisodicScorer:
 
         # ponytail: linear alpha weighting with exponential decay. Upgrade path: non-linear sigmoidal fusion if prompt length dynamic.
         final_scores = (self.alpha * cos_sim) + ((1.0 - self.alpha) * decay)
-        return final_scores.astype(np.float32)
+        return cast(np.ndarray, final_scores.astype(np.float32))

@@ -14,15 +14,20 @@ def fit_itq(
 
     Args:
         X: Training embeddings of shape (N, d).
-        bits: Target code length in bits (must be multiple of 8, e.g., 64 or 128).
+        bits: Target code length in bits (must be a positive multiple of 64, e.g., 64 or 128).
         iters: Number of alternating SVD rotation iterations.
         seed: Random seed for initial orthogonal rotation matrix.
 
     Returns:
         Tuple of (mu, W) where mu is (d,) and W is (d, bits).
     """
-    if bits % 8 != 0:
-        raise ValueError(f"bits must be multiple of 8, got {bits}")
+    if bits <= 0 or bits % 64 != 0:
+        raise ValueError(f"bits must be a positive multiple of 64, got {bits}")
+    X = np.asarray(X)
+    if X.ndim != 2:
+        raise ValueError(f"X must be a 2D array, got shape {X.shape}")
+    if len(X) == 0:
+        raise ValueError("X must contain at least one vector")
     if X.shape[1] < bits:
         raise ValueError(f"Feature dim {X.shape[1]} must be >= bits {bits}")
 
