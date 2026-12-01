@@ -17,6 +17,10 @@ Local small language models (such as Phi-3, Mistral, and Llama-3 8B) running on 
 
 `lsh-agent-memory` provides a **zero-external-dependency, drop-in Python library** for episodic agent memory. It runs entirely in-process on CPU via **NumPy** and **SciPy**, utilizing only **16 bytes of RAM per vector** while providing sub-millisecond candidate retrieval and disk-backed Float16 re-ranking.
 
+### Demo Video
+
+> **[Watch the 45s Launch & End-to-End Workflow Demo (1080p MP4)](https://github.com/Genesis410/lsh-agent-memory/blob/main/docs/media/lsh_agent_memory_v0.1.1_launch_demo_en.mp4)** — Covers clean PyPI `v0.1.1` install, ingestion & ITQ calibration, process restart persistence, `update()` / `delete()`, 1M RAM comparison, and `LlamaCppMemoryInjector` / `LSHVectorStore` adapters.
+
 ---
 
 ## When to Use (and When Not to Use)
