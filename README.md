@@ -19,7 +19,7 @@ Local small language models (such as Phi-3, Mistral, and Llama-3 8B) running on 
 
 ### Demo Video
 
-> **[Watch the 45s Launch & End-to-End Workflow Demo (1080p MP4)](https://github.com/Genesis410/lsh-agent-memory/blob/main/docs/media/lsh_agent_memory_v0.1.1_launch_demo_en.mp4)** — Covers clean PyPI `v0.1.1` install, ingestion & ITQ calibration, process restart persistence, `update()` / `delete()`, 1M RAM comparison, and `LlamaCppMemoryInjector` / `LSHVectorStore` adapters.
+> **[Watch / Play the 45s Launch & End-to-End Workflow Demo (1080p MP4)](https://github.com/Genesis410/lsh-agent-memory/raw/main/docs/media/lsh_agent_memory_v0.1.1_launch_demo_en.mp4)** — Covers clean PyPI `v0.1.1` install, ingestion & ITQ calibration, process restart persistence, `update()` / `delete()`, 1M RAM comparison, and `LlamaCppMemoryInjector` / `LSHVectorStore` adapters.
 
 ---
 
